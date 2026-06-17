@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>StudyFlow · Duo Assessment</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ---------- GLOBAL RESET / THEME (refreshed duo style) ---------- */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0c111f;
+            --surface: #151e30;
+            --surface2: #1e2a42;
+            --border: #2a3a5c;
+            --accent: #f97316;      /* warm orange */
+            --accent2: #ec4899;     /* pink */
+            --green: #22c55e;
+            --red: #ef4444;
+            --yellow: #f59e0b;
+            --text: #edf2f9;
+            --muted: #7a8aa8;
+            --radius: 16px;
+            --card-shadow: 0 16px 32px rgba(0,0,0,0.5);
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            transition: background 0.2s;
+        }
+
+        .hidden { display: none !important; }
+        .visible-block { display: block; }
+
+        /* ===== NAVBAR (fresh duo style) ===== */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(12, 17, 31, 0.92);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            height: 68px;
+            flex-wrap: wrap;
+        }
+        .nav-logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .nav-logo span {
+            background: rgba(249, 115, 22, 0.15);
+            padding: 2px 12px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            -webkit-text-fill-color: var(--accent);
+            background: linear-gradient(135deg, rgba(249,115,22,0.2), rgba(236,72,153,0.2));
+            border: 1px solid rgba(249,115,22,0.3);
+        }
+        .nav-links {
+            display: flex;
+            gap: 6px;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            padding: 6px 14px;
+            border-radius: 30px;
+            transition: 0.2s;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--text);
+            background: var(--surface2);
+        }
+        .user-widget {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .user-badge {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            padding: 5px 16px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logout-btn {
+            background: rgba(239,68,68,0.15);
+            border: 1px solid var(--red);
+            color: #ff8a8a;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 5px 14px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .logout-btn:hover { background: var(--red); color: white; }
+
+        /* Auth Modal (glass) */
+        .auth-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .auth-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 32px;
+            width: 90%;
+            max-width: 440px;
+            padding: 40px 32px;
+            box-shadow: var(--card-shadow);
+            animation: fadeUp 0.3s ease;
+        }
+        .auth-card h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+        .auth-sub {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.8rem;
+            margin-bottom: 24px;
+            letter-spacing: 0.3px;
+        }
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+        }
+        .tabs button {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            border-radius: 40px;
+        }
+        .tabs button.active-tab {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: white;
+        }
+        .auth-card input {
+            width: 100%;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            padding: 14px 16px;
+            border-radius: 14px;
+            color: var(--text);
+            font-size: 0.9rem;
+            margin-bottom: 18px;
+            outline: none;
+            transition: 0.2s;
+        }
+        .auth-card input:focus { border-color: var(--accent); }
+        .auth-card button {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            width: 100%;
+            border: none;
+            padding: 14px;
+            border-radius: 40px;
+            font-weight: 700;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .auth-message {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 0.8rem;
+            color: var(--green);
+        }
+
+        /* Dashboard hero */
+        .hero-dashboard {
+            background: linear-gradient(135deg, rgba(249,115,22,0.15), rgba(236,72,153,0.1));
+            backdrop-filter: blur(2px);
+            border-bottom: 1px solid var(--border);
+            padding: 60px 40px;
+            text-align: center;
+        }
+        .hero-content h1 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .hero-content p {
+            color: var(--muted);
+            max-width: 600px;
+            margin: 0 auto 24px;
+        }
+        .hero-content button {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border: none;
+            padding: 12px 32px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* Dashboard cards */
+        .dashboard-header { padding: 50px 40px 20px; }
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px,1fr));
+            gap: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+            transition: 0.2s;
+            border-left: 4px solid var(--accent);
+        }
+        .card h3 { color: var(--muted); margin-bottom: 12px; }
+        .card p { font-size: 2rem; font-weight: 700; color: var(--accent); font-family: 'Space Grotesk';}
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+            gap: 20px;
+            padding: 20px 40px 60px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            text-align: center;
+        }
+        .stat-card h3 { color: var(--muted); margin-bottom: 12px; }
+        .stat-card h1 { font-size: 2rem; color: var(--accent); }
+
+        /* exam area */
+        .section-wrap { max-width: 860px; margin: 0 auto; padding: 20px 40px 60px; }
+        .progress-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px 24px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .progress-bar { flex:1; height:6px; background: var(--border); border-radius: 3px; overflow: hidden; min-width: 150px; }
+        .progress-fill { height:100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); width:0%; transition: width 0.3s; }
+        .question-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+        .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .option-label.selected { border-color: var(--accent); background: rgba(249,115,22,0.1); color: white; }
+        .option-dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border); }
+        .option-label.selected .option-dot { border-color: var(--accent); background: var(--accent); }
+        .submit-area {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            padding: 12px 28px;
+            border-radius: 30px;
+            border: none;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            padding: 10px 24px;
+            border-radius: 30px;
+            color: var(--text);
+            cursor: pointer;
+        }
+        .review-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 12px;
+            border-left: 4px solid;
+        }
+        footer { border-top: 1px solid var(--border); padding: 32px; text-align: center; color: var(--muted); font-size: 0.8rem; }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .navbar { padding: 0 20px; height: auto; flex-direction: column; gap: 10px; padding: 12px 20px; }
+            .nav-links { order: 3; width: 100%; justify-content: center; }
+            .user-widget { order: 2; }
+            .hero-dashboard { padding: 40px 20px; }
+            .dashboard-header { padding: 30px 20px 15px; }
+            .dashboard-cards { gap: 16px; padding: 0 20px; }
+            .dashboard-stats { padding: 20px 20px 40px; gap: 16px; }
+            .section-wrap { padding: 20px 20px 40px; }
+            .options { grid-template-columns: 1fr; }
+            .results-stats { grid-template-columns: 1fr !important; gap: 12px !important; }
+            .submit-area { flex-direction: column; align-items: stretch; }
+            .btn-primary, .btn-outline { text-align: center; }
+        }
+
+        @media (max-width: 480px) {
+            .navbar { padding: 10px 15px; }
+            .nav-links a { padding: 4px 10px; font-size: 0.75rem; }
+            .user-badge { font-size: 0.7rem; padding: 4px 10px; }
+            .logout-btn { font-size: 0.65rem; padding: 4px 10px; }
+            .hero-content h1 { font-size: 1.5rem; }
+            .hero-content button { padding: 10px 24px; font-size: 0.9rem; }
+            .card { padding: 20px; }
+            .card p { font-size: 1.5rem; }
+            .stat-card h1 { font-size: 1.5rem; }
+            .progress-wrap { flex-direction: column; text-align: center; }
+            .progress-bar { width: 100%; }
+            .question-card { padding: 16px; }
+            .option-label { padding: 10px 12px; font-size: 0.85rem; }
+            .auth-card { padding: 24px 20px; margin: 20px; }
+            .auth-card h1 { font-size: 1.5rem; }
+            .tabs button { font-size: 0.9rem; padding: 8px; }
+        }
+
+        @media (max-width: 360px) {
+            .nav-links { gap: 3px; }
+            .nav-links a { padding: 4px 8px; font-size: 0.7rem; }
+            .user-widget { gap: 8px; }
+        }
+
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<!-- MAIN APP -->
+<nav class="navbar" id="mainNavbar">
+    <div class="nav-logo">
+        StudyFlow
+        <span>duo</span>
+    </div>
+    <ul class="nav-links">
+        <li><a class="nav-dash-link" data-section="dashboard">Dashboard</a></li>
+        <li><a class="nav-exam-link" data-section="exam">Assessment</a></li>
+        <li><a class="nav-results-link" data-section="results">Results</a></li>
+    </ul>
+    <div class="user-widget" id="userWidget">
+        <div class="user-badge" id="userNameDisplay">Guest</div>
+        <div class="logout-btn" id="logoutBtn">Logout</div>
+    </div>
+</nav>
+
+<!-- DASHBOARD SECTION -->
+<section id="dashboardSection" class="dashboard-section">
+    <div class="hero-dashboard">
+        <div class="hero-content">
+            <h1 id="welcomeGreet">Welcome, Learner</h1>
+            <p>Track your progress, attempt assessments, and improve your web dev skills.</p>
+            <button id="startExamFromDash">Begin Assessment →</button>
+        </div>
+    </div>
+    <div class="dashboard-header">
+        <div class="dashboard-cards">
+            <div class="card"><h3>Total Questions</h3><p>10</p></div>
+            <div class="card"><h3>Attempts</h3><p id="attemptsCount">0</p></div>
+            <div class="card"><h3>Best Score</h3><p id="bestScoreDisplay">—</p></div>
+        </div>
+    </div>
+    <div class="dashboard-stats">
+        <div class="stat-card"><h3>📋 Last Score</h3><h1 id="lastScoreVal">—</h1></div>
+        <div class="stat-card"><h3>📈 Avg Score</h3><h1 id="avgScoreVal">—</h1></div>
+        <div class="stat-card"><h3>✅ Status</h3><h1 id="statusBadge">Ready</h1></div>
+    </div>
+</section>
+
+<!-- EXAM SECTION -->
+<section id="examSection" class="section-wrap" style="display: none;">
+    <div class="section-header"><div class="section-icon">📝</div><div><h2>MCQ Assessment</h2><p>Select answers & submit</p></div></div>
+    <div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div><div class="progress-text" id="progressText">0 / 10 answered</div></div>
+    <div id="quiz"></div>
+    <div class="submit-area"><div class="submit-info"><span id="answeredCount">0</span> of 10 answered</div><button class="btn-primary" onclick="gradeQuiz()">Submit Assessment →</button></div>
+</section>
+
+<!-- RESULTS SECTION -->
+<section id="resultsSection" class="section-wrap" style="display: none;">
+    <div class="section-header"><div class="section-icon">📊</div><div><h2>Your Results</h2><p>Detailed breakdown</p></div></div>
+    <div class="results-hero" style="background:var(--surface); border-radius:var(--radius); padding:30px; text-align:center;">
+        <div class="score-ring" style="width:90px;height:90px;margin:0 auto;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:bold;color:white;" id="scoreRing">—</div>
+        <h2 id="resultTitle">Complete assessment</h2><p id="resultSub">Submit to see score</p>
+    </div>
+    <div class="results-stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0;">
+        <div class="res-stat" style="background:var(--surface);padding:16px;text-align:center;border-radius:12px;"><div class="val" id="resScore">—</div><div class="lbl">Score</div></div>
+        <div class="res-stat" style="background:var(--surface);padding:16px;text-align:center;border-radius:12px;"><div class="val" id="resPercent">—</div><div class="lbl">Percentage</div></div>
+        <div class="res-stat" style="background:var(--surface);padding:16px;text-align:center;border-radius:12px;"><div class="val" id="resGrade">—</div><div class="lbl">Grade</div></div>
+    </div>
+    <div class="review-label">📋 Answer Review</div><div id="review"></div>
+    <div class="retake-btn" style="display:flex;gap:12px;justify-content:center;margin-top:24px;flex-wrap:wrap;"><button class="btn-outline" onclick="retakeQuiz()">↺ Retake</button><button class="btn-primary" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to Top</button></div>
+</section>
+
+<footer><strong>StudyFlow</strong> · Duo assessment · © 2026</footer>
+
+<!-- AUTH MODAL -->
+<div id="authOverlay" class="auth-overlay">
+    <div class="auth-card">
+        <h1>StudyFlow</h1>
+        <div class="auth-sub">two learners · one platform</div>
+        <div class="tabs">
+            <button id="tabLoginBtn" class="active-tab">Login</button>
+            <button id="tabSignupBtn">Sign Up</button>
+        </div>
+        <div id="loginPanel">
+            <input type="email" id="loginEmail" placeholder="Email address">
+            <input type="password" id="loginPassword" placeholder="Password">
+            <button id="doLoginBtn">Login →</button>
+            <div id="loginMessage" class="auth-message"></div>
+        </div>
+        <div id="signupPanel" style="display:none;">
+            <input type="text" id="signupName" placeholder="Full Name">
+            <input type="email" id="signupEmail" placeholder="Email">
+            <input type="password" id="signupPassword" placeholder="Password">
+            <button id="doSignupBtn">Create Account</button>
+            <div id="signupMessage" class="auth-message"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- QUIZ DATA (completely new questions) ----------
+    const questions = [
+        { q: "Which planet is known as the Red Planet?", options: ["Venus", "Mars", "Jupiter", "Saturn"], answer: 1 },
+        { q: "What is the largest ocean on Earth?", options: ["Atlantic", "Indian", "Arctic", "Pacific"], answer: 3 },
+        { q: "Which element has the chemical symbol 'O'?", options: ["Gold", "Oxygen", "Osmium", "Oganesson"], answer: 1 },
+        { q: "Who wrote the play 'Romeo and Juliet'?", options: ["Charles Dickens", "Mark Twain", "William Shakespeare", "Jane Austen"], answer: 2 },
+        { q: "What is the square root of 144?", options: ["10", "11", "12", "13"], answer: 2 },
+        { q: "Which country has the most natural lakes?", options: ["USA", "Canada", "Russia", "Brazil"], answer: 1 },
+        { q: "What is the smallest continent by land area?", options: ["Europe", "Australia", "Antarctica", "South America"], answer: 1 },
+        { q: "Which famous scientist developed the theory of relativity?", options: ["Isaac Newton", "Galileo Galilei", "Albert Einstein", "Nikola Tesla"], answer: 2 },
+        { q: "What is the only mammal capable of true flight?", options: ["Squirrel", "Bat", "Flying Lemur", "Pterosaur"], answer: 1 },
+        { q: "Which language has the most native speakers?", options: ["English", "Mandarin Chinese", "Spanish", "Hindi"], answer: 1 }
+    ];
+
+    // --- Storage keys & state ---
+    let currentUser = null;
+    let currentAnswers = new Array(10).fill(null);
+    let quizBuilt = false;
+
+    function updateProgressUI() {
+        let answered = currentAnswers.filter(a => a !== null).length;
+        let pct = (answered / 10) * 100;
+        const fill = document.getElementById('progressFill');
+        const textSpan = document.getElementById('progressText');
+        const answeredSpan = document.getElementById('answeredCount');
+        if (fill) fill.style.width = pct + '%';
+        if (textSpan) textSpan.innerText = `${answered} / 10 answered`;
+        if (answeredSpan) answeredSpan.innerText = answered;
+    }
+
+    function buildQuizDOM() {
+        const container = document.getElementById('quiz');
+        if (!container) return;
+        container.innerHTML = '';
+        questions.forEach((item, i) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            let optsHtml = '';
+            item.options.forEach((opt, j) => {
+                const isSelected = (currentAnswers[i] === j);
+                const selectedClass = isSelected ? 'selected' : '';
+                optsHtml += `<label class="option-label ${selectedClass}" id="opt-${i}-${j}" onclick="selectOptionLocal(${i}, ${j})">
+                    <div class="option-dot"></div><span>${opt}</span>
+                </label>`;
+            });
+            card.innerHTML = `<div class="q-header"><div class="q-num">${i+1}</div><div class="q-text">${item.q}</div></div><div class="options">${optsHtml}</div>`;
+            container.appendChild(card);
+        });
+        updateProgressUI();
+    }
+
+    window.selectOptionLocal = (qIndex, optIndex) => {
+        currentAnswers[qIndex] = optIndex;
+        for (let j = 0; j < questions[qIndex].options.length; j++) {
+            const lbl = document.getElementById(`opt-${qIndex}-${j}`);
+            if (lbl) lbl.classList.remove('selected');
+        }
+        const selectedLabel = document.getElementById(`opt-${qIndex}-${optIndex}`);
+        if (selectedLabel) selectedLabel.classList.add('selected');
+        updateProgressUI();
+    };
+
+    window.gradeQuiz = function() {
+        let score = 0;
+        let reviewHtml = [];
+        for (let i = 0; i < questions.length; i++) {
+            const userAns = currentAnswers[i];
+            const correctAns = questions[i].answer;
+            if (userAns === null) {
+                reviewHtml.push(`<div class="review-card skipped" style="border-left-color:var(--yellow)"><div class="review-top"><div>Q${i+1}. ${questions[i].q}</div><span class="review-badge" style="color:var(--yellow)">Skipped</span></div><div class="review-answers">✓ Correct: ${questions[i].options[correctAns]}</div></div>`);
+            } else if (userAns === correctAns) {
+                score++;
+                reviewHtml.push(`<div class="review-card correct" style="border-left-color:var(--green)"><div>Q${i+1}. ${questions[i].q}</div><span style="color:var(--green)">✓ Correct</span><div>Your answer: ${questions[i].options[userAns]}</div></div>`);
+            } else {
+                reviewHtml.push(`<div class="review-card wrong" style="border-left-color:var(--red)"><div>Q${i+1}. ${questions[i].q}</div><span style="color:var(--red)">✗ Incorrect</span><div>Your: ${questions[i].options[userAns]} &nbsp;✓ Correct: ${questions[i].options[correctAns]}</div></div>`);
+            }
+        }
+        const unansweredCount = currentAnswers.filter(a => a === null).length;
+        if (unansweredCount > 0) {
+            if (!confirm(`You have ${unansweredCount} unanswered. Submit anyway?`)) return;
+        }
+        const pct = Math.round((score / 10) * 100);
+        let grade = pct >= 90 ? "A+" : pct >= 80 ? "A" : pct >= 70 ? "B" : pct >= 60 ? "C" : pct >= 50 ? "D" : "F";
+        let title = pct >= 80 ? "Great!" : pct >= 60 ? "Good effort" : "Needs Improvement";
+        document.getElementById('scoreRing').innerText = `${score}/10`;
+        document.getElementById('resultTitle').innerText = title;
+        document.getElementById('resultSub').innerText = `You scored ${score}/10 (${pct}%)`;
+        document.getElementById('resScore').innerText = `${score}/10`;
+        document.getElementById('resPercent').innerText = `${pct}%`;
+        document.getElementById('resGrade').innerText = grade;
+        document.getElementById('review').innerHTML = reviewHtml.join('');
+        document.getElementById('resultsSection').style.display = 'block';
+        document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+
+        if (currentUser) {
+            const attemptRecord = { date: new Date().toISOString(), score: score, total: 10, percentage: pct };
+            if (!currentUser.attempts) currentUser.attempts = [];
+            currentUser.attempts.push(attemptRecord);
+            let best = 0;
+            currentUser.attempts.forEach(a => { if (a.score > best) best = a.score; });
+            currentUser.bestScore = best;
+            saveUserToLocal();
+            updateDashboardStats();
+        }
+    };
+
+    function retakeQuiz() {
+        currentAnswers.fill(null);
+        if (quizBuilt) buildQuizDOM();
+        document.getElementById('resultsSection').style.display = 'none';
+        document.getElementById('examSection').style.display = 'block';
+        updateProgressUI();
+        buildQuizDOM();
+        window.scrollTo({ top: document.getElementById('examSection').offsetTop - 80, behavior: 'smooth' });
+    }
+
+    function updateDashboardStats() {
+        if (!currentUser) return;
+        const attempts = currentUser.attempts || [];
+        const lastScore = attempts.length ? attempts[attempts.length-1].score : null;
+        let avg = 0;
+        if (attempts.length) {
+            let sum = attempts.reduce((acc,cur) => acc + cur.score, 0);
+            avg = (sum / attempts.length).toFixed(1);
+        }
+        document.getElementById('attemptsCount').innerText = attempts.length;
+        document.getElementById('bestScoreDisplay').innerText = (currentUser.bestScore !== undefined ? `${currentUser.bestScore}/10` : '—');
+        document.getElementById('lastScoreVal').innerText = (lastScore !== null ? `${lastScore}/10` : '—');
+        document.getElementById('avgScoreVal').innerText = (attempts.length ? `${avg}/10` : '—');
+        document.getElementById('welcomeGreet').innerHTML = `Hello, ${currentUser.name || 'Learner'} 👋`;
+    }
+
+    function saveUserToLocal() {
+        if (currentUser) {
+            localStorage.setItem('mcq_current_user', JSON.stringify(currentUser));
+            let allUsers = JSON.parse(localStorage.getItem('mcq_users') || '[]');
+            const idx = allUsers.findIndex(u => u.email === currentUser.email);
+            if (idx !== -1) allUsers[idx] = currentUser;
+            else allUsers.push(currentUser);
+            localStorage.setItem('mcq_users', JSON.stringify(allUsers));
+        }
+    }
+
+    function afterLogin(userData) {
+        currentUser = userData;
+        saveUserToLocal();
+        document.getElementById('authOverlay').style.display = 'none';
+        document.getElementById('userNameDisplay').innerHTML = `👤 ${currentUser.name.split(' ')[0]}`;
+        currentAnswers.fill(null);
+        if (quizBuilt) buildQuizDOM();
+        updateProgressUI();
+        updateDashboardStats();
+        showSection('dashboard');
+        document.getElementById('dashboardSection').style.display = 'block';
+    }
+
+    function showSection(section) {
+        document.getElementById('dashboardSection').style.display = section === 'dashboard' ? 'block' : 'none';
+        document.getElementById('examSection').style.display = section === 'exam' ? 'block' : 'none';
+        document.getElementById('resultsSection').style.display = section === 'results' ? 'block' : 'none';
+        if (section === 'exam' && !quizBuilt) { buildQuizDOM(); quizBuilt = true; }
+        if (section === 'exam') updateProgressUI();
+    }
+
+    function login(email, pwd) {
+        let users = JSON.parse(localStorage.getItem('mcq_users') || '[]');
+        let found = users.find(u => u.email === email && u.password === pwd);
+        if (found) {
+            afterLogin(found);
+            document.getElementById('loginMessage').innerText = '';
+        } else {
+            document.getElementById('loginMessage').innerText = 'Invalid credentials';
+        }
+    }
+    
+    function signup(name, email, pwd) {
+        let users = JSON.parse(localStorage.getItem('mcq_users') || '[]');
+        if (users.find(u => u.email === email)) {
+            document.getElementById('signupMessage').innerText = 'Email already exists';
+            return;
+        }
+        let newUser = { name, email, password: pwd, attempts: [], bestScore: 0 };
+        users.push(newUser);
+        localStorage.setItem('mcq_users', JSON.stringify(users));
+        afterLogin(newUser);
+        document.getElementById('signupMessage').innerText = '';
+    }
+    
+    function logout() {
+        currentUser = null;
+        localStorage.removeItem('mcq_current_user');
+        document.getElementById('authOverlay').style.display = 'flex';
+        document.getElementById('userNameDisplay').innerHTML = 'Guest';
+        showSection('dashboard');
+        currentAnswers.fill(null);
+        if (quizBuilt) buildQuizDOM();
+        updateProgressUI();
+    }
+
+    // Event binding
+    window.onload = () => {
+        const storedUser = localStorage.getItem('mcq_current_user');
+        if (storedUser) {
+            try {
+                let u = JSON.parse(storedUser);
+                if (u && u.email) {
+                    currentUser = u;
+                    if (!currentUser.attempts) currentUser.attempts = [];
+                    document.getElementById('authOverlay').style.display = 'none';
+                    document.getElementById('userNameDisplay').innerHTML = `👤 ${currentUser.name.split(' ')[0]}`;
+                    updateDashboardStats();
+                    buildQuizDOM();
+                    quizBuilt = true;
+                    showSection('dashboard');
+                } else { document.getElementById('authOverlay').style.display = 'flex'; }
+            } catch(e) { document.getElementById('authOverlay').style.display = 'flex'; }
+        } else { document.getElementById('authOverlay').style.display = 'flex'; }
+        
+        document.getElementById('doLoginBtn').onclick = () => { login(document.getElementById('loginEmail').value, document.getElementById('loginPassword').value); };
+        document.getElementById('doSignupBtn').onclick = () => { signup(document.getElementById('signupName').value, document.getElementById('signupEmail').value, document.getElementById('signupPassword').value); };
+        document.getElementById('tabLoginBtn').onclick = () => { document.getElementById('loginPanel').style.display='block'; document.getElementById('signupPanel').style.display='none'; document.getElementById('tabLoginBtn').classList.add('active-tab'); document.getElementById('tabSignupBtn').classList.remove('active-tab'); };
+        document.getElementById('tabSignupBtn').onclick = () => { document.getElementById('loginPanel').style.display='none'; document.getElementById('signupPanel').style.display='block'; document.getElementById('tabSignupBtn').classList.add('active-tab'); document.getElementById('tabLoginBtn').classList.remove('active-tab'); };
+        document.getElementById('logoutBtn').onclick = () => logout();
+        document.getElementById('startExamFromDash').onclick = () => { showSection('exam'); document.getElementById('examSection').scrollIntoView({behavior:'smooth'}); };
+        
+        document.querySelectorAll('.nav-dash-link').forEach(el => el.onclick = () => showSection('dashboard'));
+        document.querySelectorAll('.nav-exam-link').forEach(el => el.onclick = () => { showSection('exam'); if(!quizBuilt) buildQuizDOM(); });
+        document.querySelectorAll('.nav-results-link').forEach(el => el.onclick = () => showSection('results'));
+    };
+</script>
+
+</body>
+</html>
